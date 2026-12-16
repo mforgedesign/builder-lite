@@ -57,7 +57,7 @@ const server = http.createServer(async (req,res)=>{
     }
     const record=read(file)
     const config=record.config
-    if(match[1]==='preview')return send(V.renderVerticalInviteHtml(config,{coupleId:url.searchParams.get('couple')}),200,types.html)
+    if(match[1]==='preview')return send(V.renderVerticalInviteHtml(config,{assetPrefix:'../',coupleId:url.searchParams.get('couple')}),200,types.html)
     if(match[1]==='export' && method==='POST'){
       const dir=path.join(root,'exports',slug,record.revision)
       for(const page of V.buildVerticalPublishPages(config)){
