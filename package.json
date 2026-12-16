@@ -1,0 +1,10 @@
+{
+  "name": "builder-lite-community",
+  "version": "1.0.0",
+  "private": true,
+  "license": "ISC",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  }
+}

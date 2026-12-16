@@ -1,0 +1,26 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+test('create, save, conflict, preview, image, individual pages and export',async t=>{
+  process.env.BUILDER_DATA=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'builder-test-'))
+  const server=require('./server')
+  await new Promise(done=>server.listen(0,'127.0.0.1',done))
+  t.after(()=>{server.close();fs.rmSync(process.env.BUILDER_DATA,{recursive:true,force:true})})
+  const api=(p,body,method='POST')=>fetch('http://127.0.0.1:'+server.address().port+p,body?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  const prefix='/api/vertical-editor/invites'
+  const p=prefix+'/demo'
+  const a=await (await api(prefix,{slug:'demo',event:{nome:'Demo'},mode:'padrinhos',couples:[{name:'Lua e Sol',slug:'lua-sol'}]})).json()
+  assert.ok(a.revision,JSON.stringify(a))
+  const edit={config:a.config,expectedRevision:a.revision}
+  const b=await (await api(p,edit,'PATCH')).json()
+  assert.equal((await api(p,edit,'PATCH')).status,409)
+  assert.equal((await api('/api/vertical-editor/preview',edit)).status,200)
+  const c=await (await api(p+'/assets',{sectionId:b.config.convite.vertical.sections[0].id,expectedRevision:b.revision,image:'data:image/png;base64,iVBORw0KGgo='})).json()
+  assert.ok(c.revision)
+  assert.equal((await api('/export/demo',{})).status,200)
+  const dir=path.join(process.env.BUILDER_DATA,'exports','demo',c.revision)
+  assert.ok(fs.existsSync(path.join(dir,'index.html')))
+  assert.ok(fs.existsSync(path.join(dir,'evento/lua-sol/index.html')))
+  assert.ok(fs.existsSync(path.join(dir,c.config.convite.vertical.sections[0].image.src)))
+})

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor Vertical · Builder v8</title>
+  <link rel="stylesheet" href="./vertical-editor.css">
+  <link rel="stylesheet" href="./vertical-editor-rail.css">
+</head>
+<body>
+  <main class="vertical-app" id="app">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Builder v8 · ferramenta vertical</p>
+        <h1>Editor de convite vertical</h1>
+        <p class="lead">Monte cada seção ao lado do preview e salve no mesmo convite usado pelo Builder.</p>
+      </div>
+      <div class="header-actions">
+        <a class="button quiet" href="/">Início</a>
+        <button class="button quiet" id="reloadCatalogButton" type="button">Atualizar convites</button>
+      </div>
+    </header>
+
+    <section class="screen" id="homeScreen" aria-labelledby="homeTitle">
+      <div class="screen-title">
+        <div>
+          <p class="eyebrow">Comece por um formato</p>
+          <h2 id="homeTitle">Criar convite</h2>
+        </div>
+        <span class="connection-badge">Conectado ao Builder</span>
+      </div>
+      <div class="creation-grid">
+        <button class="creation-card" data-create-mode="convidados" type="button">
+          <span class="creation-icon">✦</span>
+          <strong>Criar Convite Convidados</strong>
+          <span>Uma página editorial para o evento e suas ações.</span>
+        </button>
+        <button class="creation-card" data-create-mode="padrinhos" type="button">
+          <span class="creation-icon">❧</span>
+          <strong>Criar Convite Padrinhos</strong>
+          <span>Inclua uma lista editável de casais com páginas individuais.</span>
+        </button>
+      </div>
+      <div class="catalog-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Convites verticais salvos</p><h3>Reabrir um trabalho</h3></div><span id="catalogStatus" class="status-text">Carregando…</span></div>
+        <div id="catalogList" class="catalog-list"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="createScreen" hidden aria-labelledby="createTitle">
+      <div class="screen-title"><div><p class="eyebrow">Novo convite</p><h2 id="createTitle">Defina a base</h2></div><button class="button quiet" id="cancelCreateButton" type="button">Voltar</button></div>
+      <form id="createForm" class="create-form">
+        <label>Slug do convite<input id="createSlug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="meu-evento" autocomplete="off"><small>Usado como identificador estável no Builder.</small></label>
+        <label>Nome do evento<input id="createEventName" name="eventName" placeholder="Nome que aparecerá no convite"></label>
+        <div class="form-row"><label>Data<input id="createDate" name="date" placeholder="15 de maio de 2027"></label><label>Horário<input id="createTime" name="time" placeholder="18h30"></label></div>
+        <label>Endereço ou destino<input id="createAddress" name="address" placeholder="Endereço da celebração"></label>
+        <div id="createCouples" class="couples-editor" hidden><div class="panel-heading"><div><p class="eyebrow">Padrinhos</p><h3>Casais do convite</h3></div><button class="button small" id="addCreateCoupleButton" type="button">Adicionar casal</button></div><div id="createCoupleRows"></div></div>
+        <div class="form-actions"><button class="button quiet" id="cancelCreateButtonBottom" type="button">Cancelar</button><button class="button primary" type="submit">Criar convite</button></div>
+      </form>
+    </section>
+
+    <section class="screen editor-screen" id="editorScreen" hidden aria-labelledby="editorTitle">
+      <div class="editor-toolbar">
+        <div><p class="eyebrow">Editor vertical</p><h2 id="editorTitle">Convite especial</h2><p id="editorSlugLabel" class="muted"></p></div>
+        <div class="toolbar-actions"><span id="saveStatus" class="status-text" aria-live="polite"></span><button class="button quiet" id="backHomeButton" type="button">Convites</button><button class="button quiet" id="openBuilderButton" type="button">Exportar HTML</button><button class="button primary" id="saveButton" type="button">Salvar alterações</button></div>
+      </div>
+      <div class="editor-layout">
+        <aside class="editor-sidebar" aria-label="Controles do convite">
+          <details open><summary>Identidade e tema</summary><div class="details-body" id="identityControls"></div></details>
+          <details open><summary>Seções <button class="inline-button" id="addSectionButton" type="button">+ adicionar</button></summary><div class="details-body" id="sectionControls"></div></details>
+          <details><summary>Ações do Builder</summary><div class="details-body" id="actionControls"></div></details>
+          <details><summary>Casais e páginas</summary><div class="details-body" id="coupleControls"></div></details>
+        </aside>
+        <section class="preview-column" aria-label="Preview real do convite">
+          <div class="preview-header"><span>Preview compartilhado com a publicação</span><span id="previewStatus" class="status-text">Atualizando…</span></div>
+          <div class="preview-stage-layout"><div id="previewRail" class="preview-rail" aria-label="Controles ao lado de cada seção"></div><iframe id="previewFrame" title="Preview do convite vertical" sandbox="allow-scripts allow-popups"></iframe></div>
+          <div class="preview-footer"><span>Preview individual:</span><select id="previewCoupleSelect"><option value="">Convite principal</option></select><button class="button small" id="openPublishedPreviewButton" type="button">Abrir preview local</button><button class="button small primary" id="openBuilderPublishButton" type="button">Exportar HTML</button></div>
+        </section>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="./vertical-editor.js" defer></script>
+</body>
+</html>
